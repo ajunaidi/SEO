@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Signal — SEO & AI Visibility Audit</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#12151b;
+  --bg-2:#0d0f14;
+  --card:#f6f3ec;
+  --card-hi:#efece2;
+  --border:rgba(20,20,18,0.10);
+  --text:#1c1d1a;
+  --dim:#6b6a62;
+  --amber:#b8853a;
+  --amber-dim:rgba(184,133,58,0.16);
+  --cyan:#2f6f6b;
+  --cyan-dim:rgba(47,111,107,0.14);
+  --warn:#a83c34;
+  --shell-text:#e9e6dc;
+  --shell-dim:#8b9099;
+  --shell-border:rgba(246,243,236,0.09);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:transparent;color:var(--shell-text);font-family:'Public Sans',sans-serif;}
+body{padding:28px 20px 60px;}
+.wrap{max-width:1080px;margin:0 auto;}
+
+.mono{font-family:'IBM Plex Mono',monospace;}
+h1,h2,h3{font-family:'Instrument Serif',serif;font-weight:400;margin:0;}
+
+/* HERO */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:26px 30px;
+  background:linear-gradient(160deg,var(--bg-2),var(--bg));border:1px solid var(--shell-border);border-radius:14px;margin-bottom:22px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 85% 20%, var(--amber-dim), transparent 45%),
+  radial-gradient(circle at 95% 70%, var(--cyan-dim), transparent 40%);pointer-events:none;}
+.hero-text{position:relative;z-index:1;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;display:flex;gap:8px;align-items:center;}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);display:inline-block;box-shadow:0 0 8px var(--amber);}
+.hero h1{font-size:32px;line-height:1.15;letter-spacing:-.01em;max-width:520px;color:var(--shell-text);font-style:italic;}
+.hero p{color:var(--shell-dim);margin-top:10px;max-width:460px;font-size:14.5px;line-height:1.55;}
+
+.mini-radar{width:120px;height:120px;position:relative;z-index:1;flex-shrink:0;}
+
+/* FORM */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:20px;color:var(--text);}
+.panel-title{font-size:13px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:16px;}
+.tabs{display:flex;gap:6px;margin-bottom:16px;}
+.tab-btn{background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'Public Sans';font-size:12.5px;padding:7px 14px;border-radius:20px;cursor:pointer;transition:.15s;}
+.tab-btn.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--text);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
+input[type=text], textarea{width:100%;background:var(--card-hi);border:1px solid var(--border);color:var(--text);
+  padding:11px 13px;border-radius:10px;font-family:'Public Sans';font-size:14px;outline:none;transition:.15s;}
+input[type=text]:focus, textarea:focus{border-color:var(--cyan);}
+textarea{min-height:130px;resize:vertical;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+.field{margin-bottom:14px;}
+.run-btn{margin-top:6px;background:linear-gradient(120deg,var(--amber),var(--cyan));color:#0e1917;border:none;
+  font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+  padding:13px 22px;border-radius:10px;cursor:pointer;transition:.15s;width:100%;}
+.run-btn:hover{filter:brightness(1.08);}
+.run-btn:disabled{opacity:.5;cursor:default;}
+.hint{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5;}
+.hint a{color:var(--cyan);}
+
+/* STATUS */
+.status-line{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--dim);padding:10px 4px;}
+.status-line.err{color:var(--warn);}
+.spinner{width:13px;height:13px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--cyan);animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* RESULTS */
+.results{display:none;}
+.results.show{display:block;}
+.score-row{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-bottom:20px;}
+@media(max-width:800px){.score-row{grid-template-columns:1fr;} .grid2{grid-template-columns:1fr;} .hero{flex-direction:column;align-items:flex-start;}}
+
+.meter-rack{display:flex;flex-direction:column;gap:22px;}
+.meter{padding:4px 0;}
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.meter-head .name{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);}
+.meter-head .value{font-family:'Instrument Serif',serif;font-size:30px;line-height:1;}
+.meter-band{position:relative;height:14px;border-radius:3px;background:var(--card-hi);border:1px solid var(--border);overflow:hidden;
+  background-image:repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 5%);}
+.meter-fill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.2,.8,.2,1);}
+.meter-ticks{display:flex;justify-content:space-between;margin-top:5px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--dim);}
+
+.axis-list{display:flex;flex-direction:column;gap:10px;}
+.axis-row{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:10px;font-size:12.5px;}
+.axis-name{color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+.axis-track{height:6px;border-radius:3px;background:var(--card-hi);overflow:hidden;border:1px solid var(--border);}
+.axis-fill{height:100%;border-radius:5px;}
+.axis-val{font-family:'IBM Plex Mono',monospace;text-align:right;color:var(--text);}
+
+.section-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:28px 0 14px;display:flex;align-items:center;gap:10px;}
+.section-title::before{content:"";width:6px;height:6px;background:var(--amber);border-radius:1px;flex-shrink:0;}
+.section-title::after{content:"";flex:1;height:1px;background:var(--shell-border);}
+.section-title.cyan{color:var(--cyan);}
+.section-title.cyan::before{background:var(--cyan);}
+
+.checks-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:700px){.checks-grid{grid-template-columns:1fr;}}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px 14px;color:var(--text);}
+.check .mark{font-family:'IBM Plex Mono',monospace;font-size:13px;flex-shrink:0;width:18px;text-align:center;margin-top:1px;}
+.check.pass .mark{color:var(--cyan);}
+.check.warn .mark{color:var(--amber);}
+.check.fail .mark{color:var(--warn);}
+.check .body b{display:block;font-size:13px;margin-bottom:2px;}
+.check .body span{font-size:12px;color:var(--dim);line-height:1.4;}
+
+.reco-list{display:flex;flex-direction:column;gap:10px;}
+.reco{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:0 9px 9px 0;padding:12px 16px;font-size:13.5px;line-height:1.5;color:var(--text);}
+.reco b{color:var(--cyan);font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;}
+
+.answer-box{background:var(--card-hi);border:1px dashed var(--border);border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.6;color:var(--text);font-style:italic;}
+
+.action-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
+.ghost-btn{background:transparent;border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Mono',monospace;
+  font-size:12px;padding:9px 16px;border-radius:9px;cursor:pointer;}
+.ghost-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* HISTORY */
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;}
+.history-item:hover{background:var(--card-hi);border-color:var(--border);}
+.history-item .h-url{font-size:12.5px;}
+.history-item .h-meta{font-size:11px;color:var(--dim);font-family:'IBM Plex Mono',monospace;}
+.empty{color:var(--dim);font-size:13px;padding:6px 4px;}
+
+@media print{
+  body{background:white;color:black;}
+  .panel:first-of-type, .action-row, .tabs{display:none !important;}
+}
+
+/* SETTINGS */
+.settings-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.settings-body{display:none;margin-top:16px;}
+.settings-body.open{display:block;}
+.settings-status{font-size:11.5px;color:var(--dim);margin-top:8px;}
+.settings-status.ok{color:var(--cyan);}
+
+/* TOGGLE GROUP */
+.toggle-group{display:flex;gap:6px;margin-bottom:16px;}
+.toggle-btn{flex:1;background:var(--card-hi);border:1px solid var(--border);color:var(--dim);font-family:'IBM Plex Mono',monospace;
+  font-size:11.5px;padding:10px;border-radius:7px;cursor:pointer;text-align:center;transition:.15s;}
+.toggle-btn.active{background:var(--text);border-color:var(--text);color:var(--card);}
+
+.fix-card{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:14px 16px;margin-bottom:10px;color:var(--text);}
+.fix-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.fix-card-head b{font-size:13px;}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em;}
+.badge.applied{background:var(--cyan-dim);color:var(--cyan);}
+.badge.manual{background:var(--amber-dim);color:var(--amber);}
+.badge.failed{background:rgba(217,108,75,0.18);color:var(--warn);}
+.fix-code{background:var(--card-hi);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;
+  font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-word;position:relative;}
+.copy-mini{position:absolute;top:6px;right:8px;background:var(--card-hi);border:1px solid var(--border);color:var(--dim);
+  font-size:10px;padding:3px 8px;border-radius:6px;cursor:pointer;font-family:'IBM Plex Mono',monospace;}
+
+.plan-block{margin-bottom:18px;}
+.plan-block h3{font-size:14px;color:var(--amber);margin-bottom:10px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+.plan-block ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--text);}
+.template-card{background:var(--card-hi);border:1px dashed var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--text);}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-text">
+      <div class="eyebrow"><span class="dot"></span> SEO + AI VISIBILITY, ONE SCAN</div>
+      <h1>Signal</h1>
+      <p>Audit a page against classic search engines and against the AI answer engines — ChatGPT, Perplexity, AI Overviews — that now decide whether your client even gets mentioned. Built for agencies running audits across many clients.</p>
+    </div>
+    <svg class="mini-radar" viewBox="0 0 120 120">
+      <line x1="14" y1="106" x2="14" y2="14" stroke="var(--shell-border)" stroke-width="1"/>
+      <rect x="8" y="70" width="12" height="36" rx="2" fill="var(--amber)"/>
+      <rect x="28" y="46" width="12" height="60" rx="2" fill="var(--cyan)"/>
+      <rect x="48" y="30" width="12" height="76" rx="2" fill="var(--amber)"/>
+      <rect x="68" y="54" width="12" height="52" rx="2" fill="var(--cyan)"/>
+      <rect x="88" y="18" width="12" height="88" rx="2" fill="var(--amber)"/>
+    </svg>
+  </div>
+
+  <div class="panel">
+    <div class="settings-head" onclick="toggleSettings()">
+      <div class="panel-title" style="margin:0;">⚙ API settings — Google AI Studio (Gemini) key</div>
+      <span class="mono" id="settingsChevron" style="color:var(--dim);font-size:12px;">expand ▾</span>
+    </div>
+    <div class="settings-body" id="settingsBody">
+      <div class="grid2">
+        <div class="field">
+          <label>GEMINI API KEY</label>
+          <input type="text" id="geminiKey" placeholder="AIza...">
+        </div>
+        <div class="field">
+          <label>MODEL NAME</label>
+          <input type="text" id="geminiModel" placeholder="gemini-2.5-flash" value="gemini-2.5-flash">
+        </div>
+      </div>
+      <button class="ghost-btn" onclick="saveSettings()">Save key</button>
+      <div class="settings-status" id="settingsStatus">Stored only in your browser, used directly to call Google's API — never sent anywhere else.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">CH.00 — Target</div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabUrl" onclick="switchTab('url')">Fetch by URL</button>
+      <button class="tab-btn" id="tabPaste" onclick="switchTab('paste')">Paste HTML instead</button>
+    </div>
+
+    <div id="modeUrl">
+      <div class="field">
+        <label>PAGE URL</label>
+        <input type="text" id="inputUrl" placeholder="https://yourclient.com/landing-page">
+      </div>
+    </div>
+    <div id="modePaste" style="display:none;">
+      <div class="field">
+        <label>PAGE HTML SOURCE</label>
+        <textarea id="inputHtml" placeholder="View source of the page and paste the full HTML here — use this if automatic fetching is blocked by the site."></textarea>
+      </div>
+      <div class="field">
+        <label>PAGE URL (for reference / link checks)</label>
+        <input type="text" id="inputUrl2" placeholder="https://yourclient.com/landing-page">
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>BRAND / CLIENT NAME</label>
+        <input type="text" id="inputBrand" placeholder="e.g. Bright Path Dental">
+      </div>
+      <div class="field">
+        <label>TARGET KEYWORD OR QUESTION</label>
+        <input type="text" id="inputKeyword" placeholder="e.g. best dentist in Lahore">
+      </div>
+    </div>
+
+    <button class="run-btn" id="runBtn" onclick="runAudit()">Run audit</button>
+    <div class="hint">Fetching a live URL routes through a public read-only proxy from your browser — some sites block this. If it fails, switch to "Paste HTML instead". Nothing is sent anywhere except this page and the AI analysis step.</div>
+    <div id="statusLine"></div>
+  </div>
+
+  <div class="results" id="results">
+
+    <div class="score-row">
+      <div class="panel">
+        <div class="panel-title">Signal meters</div>
+        <div class="meter-rack">
+          <div class="meter">
+            <div class="meter-head"><span class="name">Search visibility</span><span class="value mono" id="seoScoreVal" style="color:var(--amber);">--</span></div>
+            <div class="meter-band"><div class="meter-fill" id="seoFill" style="width:0%;background:var(--amber);"></div></div>
+            <div class="meter-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span class="name">AI visibility (GEO)</span><span class="value mono" id="geoScoreVal" style="color:var(--cyan);">--</span></div>
+            <div class="meter-band"><div class="meter-fill" id="geoFill" style="width:0%;background:var(--cyan);"></div></div>
+            <div class="meter-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Signal breakdown</div>
+        <div class="axis-list" id="axisList"></div>
+      </div>
+    </div>
+
+    <div class="section-title">CH.01 — Technical SEO checks</div>
+    <div class="checks-grid" id="seoChecks"></div>
+
+    <div class="section-title cyan">CH.02 — AI engine simulated read</div>
+    <div class="answer-box" id="simulatedAnswer">Running…</div>
+
+    <div class="section-title cyan">CH.03 — GEO citability checks</div>
+    <div class="checks-grid" id="geoChecks"></div>
+
+    <div class="section-title">CH.04 — Priority recommendations</div>
+    <div class="reco-list" id="recoList"></div>
+
+    <div class="action-row">
+      <button class="ghost-btn" onclick="copyReport()">Copy report as markdown</button>
+      <button class="ghost-btn" onclick="window.print()">Save as PDF</button>
+      <button class="ghost-btn" onclick="saveToHistory()">Save to client history</button>
+    </div>
+
+    <div class="section-title">CH.05 — Fix it: on-page</div>
+    <div class="panel">
+      <div class="toggle-group">
+        <div class="toggle-btn active" id="modeCopyBtn" onclick="setFixMode('copy')">Copy-paste fixes</div>
+        <div class="toggle-btn" id="modeWpBtn" onclick="setFixMode('wp')">Auto-apply to WordPress</div>
+      </div>
+
+      <div id="wpFields" style="display:none;">
+        <div class="grid2">
+          <div class="field">
+            <label>WORDPRESS SITE URL</label>
+            <input type="text" id="wpUrl" placeholder="https://client-site.com">
+          </div>
+          <div class="field">
+            <label>PAGE/POST SLUG (from the URL)</label>
+            <input type="text" id="wpSlug" placeholder="e.g. best-dentist-lahore">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>WP USERNAME</label>
+            <input type="text" id="wpUser" placeholder="admin">
+          </div>
+          <div class="field">
+            <label>WP APPLICATION PASSWORD</label>
+            <input type="text" id="wpAppPass" placeholder="xxxx xxxx xxxx xxxx">
+          </div>
+        </div>
+        <div class="hint">Generate this under WP Admin → Users → Profile → Application Passwords. Auto-apply only updates <b>title + meta description</b> (the safe fields) — many sites also block cross-origin REST calls by default, in which case use "Copy-paste fixes" instead.</div>
+      </div>
+
+      <button class="run-btn" id="fixBtn" onclick="generateFixes()">Generate on-page fixes</button>
+      <div id="fixStatus"></div>
+      <div id="fixResults" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="section-title cyan">CH.06 — Off-page & GEO action plan</div>
+    <div class="panel">
+      <button class="run-btn" id="planBtn" onclick="generateOffPagePlan()" style="background:linear-gradient(120deg,var(--cyan),var(--amber));">Generate off-page & GEO plan</button>
+      <div id="planStatus"></div>
+      <div id="planResults" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="section-title cyan">CH.07 — Backlink & citation finder (live search)</div>
+    <div class="panel">
+      <div class="hint" style="margin-bottom:14px;">Uses Gemini's live Google Search grounding to find real, currently-active, mostly free or low-cost guest-post and directory opportunities — not fabricated links, not paid placements. You still review and submit each one; that's what keeps this from looking like spam to Google.</div>
+      <button class="run-btn" id="finderBtn" onclick="findBacklinkOpportunities()" style="background:linear-gradient(120deg,var(--cyan),var(--amber));">Find real backlink opportunities</button>
+      <div id="finderStatus"></div>
+      <div id="finderResults" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:20px;">
+    <div class="panel-title">Client audit history</div>
+    <div id="historyList"><div class="empty">No saved audits yet. Run one above, then "Save to client history".</div></div>
+  </div>
+
+</div>
+
+<script>
+let currentAuditData = null;
+
+function switchTab(mode){
+  document.getElementById('tabUrl').classList.toggle('active', mode==='url');
+  document.getElementById('tabPaste').classList.toggle('active', mode==='paste');
+  document.getElementById('modeUrl').style.display = mode==='url' ? 'block':'none';
+  document.getElementById('modePaste').style.display = mode==='paste' ? 'block':'none';
+}
+
+function setStatus(msg, isErr){
+  const el = document.getElementById('statusLine');
+  if(!msg){ el.innerHTML=''; return; }
+  el.innerHTML = `<div class="status-line ${isErr?'err':''}">${isErr?'':'<div class="spinner"></div>'}<span>${msg}</span></div>`;
+}
+
+function normalizeUrl(u){
+  u = (u||'').trim();
+  if(!u) return '';
+  if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  return u;
+}
+
+async function fetchViaProxy(targetUrl){
+  const proxies = [
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+    'https://corsproxy.io/?url=' + encodeURIComponent(targetUrl)
+  ];
+  let lastErr;
+  for(const p of proxies){
+    try{
+      const res = await fetch(p);
+      if(res.ok){
+        const text = await res.text();
+        if(text && text.length > 40) return text;
+      }
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('All proxies failed');
+}
+
+function scoreColor(v){
+  if(v>=75) return 'var(--cyan)';
+  if(v>=45) return 'var(--amber)';
+  return 'var(--warn)';
+}
+
+function analyzeHtml(html, pageUrl){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  let host = '';
+  try{ host = new URL(pageUrl).hostname.replace('www.',''); }catch(e){}
+
+  const title = (doc.querySelector('title')?.textContent || '').trim();
+  const metaDesc = doc.querySelector('meta[name="description" i]')?.getAttribute('content') || '';
+  const h1s = doc.querySelectorAll('h1');
+  const h2s = doc.querySelectorAll('h2');
+  const imgs = Array.from(doc.querySelectorAll('img'));
+  const imgsMissingAlt = imgs.filter(i => !i.getAttribute('alt') || i.getAttribute('alt').trim()==='');
+  const canonical = doc.querySelector('link[rel="canonical" i]');
+  const viewport = doc.querySelector('meta[name="viewport" i]');
+  const ogTags = doc.querySelectorAll('meta[property^="og:"]');
+  const twitterTags = doc.querySelectorAll('meta[name^="twitter:"]');
+  const jsonLdNodes = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+  const jsonLdText = jsonLdNodes.map(n=>n.textContent).join(' ');
+  const hasFaqSchema = /FAQPage|HowTo/i.test(jsonLdText);
+  const bodyText = (doc.body?.innerText || '').replace(/\s+/g,' ').trim();
+  const wordCount = bodyText ? bodyText.split(' ').length : 0;
+  const isHttps = /^https:\/\//i.test(pageUrl);
+  const authorMeta = doc.querySelector('meta[name="author" i]');
+  const dateMeta = doc.querySelector('meta[property="article:published_time" i], time[datetime]');
+  const lazyImgs = imgs.filter(i => i.getAttribute('loading')==='lazy');
+
+  const anchors = Array.from(doc.querySelectorAll('a[href]'));
+  let internal=0, external=0;
+  anchors.forEach(a=>{
+    const href = a.getAttribute('href')||'';
+    if(/^https?:\/\//i.test(href)){
+      if(host && href.includes(host)) internal++; else external++;
+    } else if(href.startsWith('/') || href.startsWith('#') || !href.includes('://')){
+      internal++;
+    }
+  });
+
+  const statMatches = bodyText.match(/\b\d+(\.\d+)?%|\b(19|20)\d{2}\b|\$\d+/g) || [];
+  const faqHeadingCount = Array.from(doc.querySelectorAll('h2,h3')).filter(h=>/^(what|how|why|when|is|are|can|does|do)\b/i.test(h.textContent.trim())).length;
+
+  // ---- checks (for display) ----
+  const checks = [];
+  const push = (status, title, detail) => checks.push({status, title, detail});
+
+  push(title.length>=15 && title.length<=60 ? 'pass' : (title?'warn':'fail'),
+    'Title tag', title ? `"${title}" — ${title.length} characters` : 'Missing entirely');
+  push(metaDesc.length>=50 && metaDesc.length<=160 ? 'pass' : (metaDesc?'warn':'fail'),
+    'Meta description', metaDesc ? `${metaDesc.length} characters` : 'Missing entirely');
+  push(h1s.length===1 ? 'pass' : (h1s.length>1?'warn':'fail'),
+    'H1 heading', `${h1s.length} found on page — should be exactly 1`);
+  push(h2s.length>=2 ? 'pass' : 'warn', 'Content structure', `${h2s.length} H2 subheadings found`);
+  push(imgs.length===0 ? 'warn' : (imgsMissingAlt.length===0?'pass':(imgsMissingAlt.length<imgs.length?'warn':'fail')),
+    'Image alt text', `${imgs.length - imgsMissingAlt.length}/${imgs.length} images have alt text`);
+  push(canonical ? 'pass':'warn', 'Canonical tag', canonical ? canonical.getAttribute('href') : 'Not set');
+  push(viewport ? 'pass':'fail', 'Mobile viewport tag', viewport ? 'Present' : 'Missing — page may not be mobile-friendly');
+  push(isHttps ? 'pass':'fail', 'HTTPS', isHttps ? 'Served over HTTPS' : 'Not using HTTPS');
+  push(wordCount>=300 ? 'pass':'warn', 'Content depth', `${wordCount} words of visible text`);
+  push((ogTags.length+twitterTags.length)>=3 ? 'pass':'warn', 'Social share tags', `${ogTags.length} Open Graph + ${twitterTags.length} Twitter tags`);
+  push(internal>0 ? 'pass':'warn', 'Internal links', `${internal} internal, ${external} external links found`);
+
+  const geoChecks = [];
+  const gpush = (status,title,detail)=>geoChecks.push({status,title,detail});
+  gpush(jsonLdNodes.length>0 ? 'pass':'fail', 'Structured data (JSON-LD)', jsonLdNodes.length ? `${jsonLdNodes.length} block(s) found` : 'None found — AI engines lean heavily on schema to extract facts');
+  gpush(hasFaqSchema ? 'pass':'warn', 'FAQ / HowTo schema', hasFaqSchema ? 'Present' : 'Not detected — FAQ schema is a strong AI-citation signal');
+  gpush(faqHeadingCount>=1 ? 'pass':'warn', 'Question-style headings', `${faqHeadingCount} headings phrased as questions ("What is…", "How to…")`);
+  gpush(statMatches.length>=3 ? 'pass':'warn', 'Citable facts & stats', `${statMatches.length} numbers/stats/years detected — AI answers prefer concrete, quotable data`);
+  gpush(authorMeta ? 'pass':'warn', 'Author / byline signal', authorMeta ? 'Present' : 'No author meta tag — a named author supports E-E-A-T');
+  gpush(dateMeta ? 'pass':'warn', 'Published/updated date', dateMeta ? 'Present' : 'No visible publish date — freshness is a ranking factor for AI Overviews');
+
+  // ---- axis scores 0-100 ----
+  const pct = (n,d)=> d>0 ? Math.round(100*n/d) : 0;
+  const technicalSeo = Math.round(( (title?1:0)*1 + (title.length>=15&&title.length<=60?1:0) + (metaDesc?1:0) + (h1s.length===1?1:0) + (canonical?1:0) + (isHttps?1:0) + (viewport?1:0) ) / 7 * 100);
+  const contentQuality = Math.round(( (wordCount>=300?1:0) + (h2s.length>=2?1:0) + (imgs.length===0?0.7:pct(imgs.length-imgsMissingAlt.length, imgs.length)/100) + (internal>0?1:0) ) / 4 * 100);
+  const structuredData = Math.round(( (jsonLdNodes.length>0?1:0) + (hasFaqSchema?1:0) + ((ogTags.length+twitterTags.length)>=3?1:0) ) / 3 * 100);
+  const crawlMobile = Math.round(( (viewport?1:0) + (lazyImgs.length>0||imgs.length===0?1:0) + (isHttps?1:0) ) / 3 * 100);
+  const aiCitability = Math.round(( (statMatches.length>=3?1:0) + (faqHeadingCount>=1?1:0) + (wordCount>=600?1:(wordCount>=300?0.5:0)) + (hasFaqSchema?1:0) ) / 4 * 100);
+  const authoritySignals = Math.round(( (authorMeta?1:0) + (dateMeta?1:0) + (external>0?1:0) + (isHttps?1:0) ) / 4 * 100);
+
+  const seoScore = Math.round((technicalSeo + contentQuality + structuredData*0.5 + crawlMobile) / 3.5);
+  const geoScore = Math.round((structuredData + aiCitability + authoritySignals) / 3);
+
+  return {
+    title, metaDesc, wordCount, host,
+    checks, geoChecks,
+    axes: [
+      {label:'Technical SEO', value: technicalSeo, color:'var(--amber)'},
+      {label:'Content Quality', value: contentQuality, color:'var(--amber)'},
+      {label:'Structured Data', value: structuredData, color:'var(--cyan)'},
+      {label:'Crawl & Mobile', value: crawlMobile, color:'var(--amber)'},
+      {label:'AI Citability', value: aiCitability, color:'var(--cyan)'},
+      {label:'Authority Signals', value: authoritySignals, color:'var(--cyan)'}
+    ],
+    seoScore, geoScore,
+    excerpt: bodyText.slice(0, 2800)
+  };
+}
+
+async function callClaude(data, brand, keyword){
+  const sys = `You are a GEO (Generative Engine Optimization) and AI-search-visibility analyst. You are given extracted signals from one web page. Respond ONLY with raw JSON, no markdown fences, no preamble, matching exactly this shape:
+{"mentionLikelihood":"low|medium|high","simulatedAnswer":"2-3 sentence first-person simulation of how an AI assistant like ChatGPT or Perplexity would answer a user asking about the target keyword, and whether/how it would reference this brand or page, based only on the signals given — be honest, if signals are weak say the brand likely would NOT be mentioned","recommendations":[{"priority":"high|medium|low","title":"short action title","detail":"1-2 sentence concrete instruction"}]}
+Give 4 to 6 recommendations, ordered by priority, mixing traditional SEO and GEO/AI-citability fixes. Be specific to the actual page content and gaps given, not generic advice.`;
+
+  const userMsg = `Brand/client: ${brand || '(not provided)'}
+Target keyword/question: ${keyword || '(not provided)'}
+Page title: ${data.title || '(missing)'}
+Meta description: ${data.metaDesc || '(missing)'}
+Word count: ${data.wordCount}
+Axis scores (0-100): ${data.axes.map(a=>a.label+': '+a.value).join(', ')}
+SEO score: ${data.seoScore}, GEO score: ${data.geoScore}
+Technical check failures/warnings: ${data.checks.filter(c=>c.status!=='pass').map(c=>c.title).join('; ') || 'none'}
+GEO check failures/warnings: ${data.geoChecks.filter(c=>c.status!=='pass').map(c=>c.title).join('; ') || 'none'}
+Extracted visible text (truncated): ${data.excerpt}`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: sys,
+      messages: [{ role: "user", content: userMsg }]
+    })
+  });
+  const json = await response.json();
+  const textBlock = (json.content || []).find(b=>b.type==='text');
+  let raw = textBlock ? textBlock.text : '{}';
+  raw = raw.replace(/```json|```/g,'').trim();
+  try{ return JSON.parse(raw); }
+  catch(e){ return {mentionLikelihood:'unknown', simulatedAnswer:'Could not parse AI analysis this time — try running again.', recommendations:[]}; }
+}
+
+async function runAudit(){
+  const pasteMode = document.getElementById('tabPaste').classList.contains('active');
+  const brand = document.getElementById('inputBrand').value.trim();
+  const keyword = document.getElementById('inputKeyword').value.trim();
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  document.getElementById('results').classList.remove('show');
+
+  try{
+    let html, pageUrl;
+    if(pasteMode){
+      html = document.getElementById('inputHtml').value;
+      pageUrl = normalizeUrl(document.getElementById('inputUrl2').value) || 'https://example.com';
+      if(!html || html.length < 40){ setStatus('Paste the full page HTML source first.', true); btn.disabled=false; return; }
+    } else {
+      pageUrl = normalizeUrl(document.getElementById('inputUrl').value);
+      if(!pageUrl){ setStatus('Enter a URL first.', true); btn.disabled=false; return; }
+      setStatus('Fetching page through proxy…');
+      html = await fetchViaProxy(pageUrl);
+    }
+
+    setStatus('Parsing technical SEO signals…');
+    const data = analyzeHtml(html, pageUrl);
+    data.brand = brand; data.keyword = keyword; data.pageUrl = pageUrl;
+
+    setStatus('Asking Claude to simulate AI-engine visibility…');
+    const ai = await callClaude(data, brand, keyword);
+    data.ai = ai;
+
+    renderResults(data);
+    currentAuditData = data;
+    setStatus('');
+  }catch(err){
+    console.error(err);
+    setStatus('Could not fetch that URL automatically (site likely blocks proxies). Switch to "Paste HTML instead" and paste the page source.', true);
+  }
+  btn.disabled = false;
+}
+
+function renderResults(data){
+  document.getElementById('results').classList.add('show');
+
+  document.getElementById('seoScoreVal').textContent = data.seoScore;
+  document.getElementById('geoScoreVal').textContent = data.geoScore;
+  const seoFill = document.getElementById('seoFill');
+  const geoFill = document.getElementById('geoFill');
+  seoFill.style.width = '0%';
+  geoFill.style.width = '0%';
+  requestAnimationFrame(()=>{
+    seoFill.style.width = data.seoScore + '%';
+    geoFill.style.width = data.geoScore + '%';
+  });
+
+  document.getElementById('axisList').innerHTML = data.axes.map(a=>`
+    <div class="axis-row">
+      <div class="axis-name">${a.label}</div>
+      <div class="axis-track"><div class="axis-fill" style="width:${a.value}%;background:${scoreColor(a.value)}"></div></div>
+      <div class="axis-val">${a.value}</div>
+    </div>`).join('');
+
+  const iconFor = s => s==='pass' ? '✓' : (s==='warn' ? '!' : '×');
+  document.getElementById('seoChecks').innerHTML = data.checks.map(c=>`
+    <div class="check ${c.status}"><div class="mark">${iconFor(c.status)}</div><div class="body"><b>${c.title}</b><span>${c.detail}</span></div></div>`).join('');
+  document.getElementById('geoChecks').innerHTML = data.geoChecks.map(c=>`
+    <div class="check ${c.status}"><div class="mark">${iconFor(c.status)}</div><div class="body"><b>${c.title}</b><span>${c.detail}</span></div></div>`).join('');
+
+  const ml = data.ai.mentionLikelihood || 'unknown';
+  document.getElementById('simulatedAnswer').innerHTML = `<b style="font-style:normal;color:var(--cyan);font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;">Estimated mention likelihood: ${ml}</b><br><br>${data.ai.simulatedAnswer || ''}`;
+
+  document.getElementById('recoList').innerHTML = (data.ai.recommendations||[]).map(r=>`
+    <div class="reco"><b>${r.priority || 'medium'} priority — ${r.title}</b>${r.detail}</div>`).join('') || '<div class="empty">No recommendations returned — try running again.</div>';
+}
+
+function copyReport(){
+  if(!currentAuditData) return;
+  const d = currentAuditData;
+  let md = `# Signal Audit Report\n\n**Page:** ${d.pageUrl}\n**Brand:** ${d.brand||'—'}\n**Target keyword:** ${d.keyword||'—'}\n\n## Scores\n- Search Visibility (SEO): ${d.seoScore}/100\n- AI Visibility (GEO): ${d.geoScore}/100\n\n## Signal breakdown\n`;
+  d.axes.forEach(a=> md += `- ${a.label}: ${a.value}/100\n`);
+  md += `\n## Technical SEO checks\n`;
+  d.checks.forEach(c=> md += `- [${c.status.toUpperCase()}] ${c.title} — ${c.detail}\n`);
+  md += `\n## GEO / AI-citability checks\n`;
+  d.geoChecks.forEach(c=> md += `- [${c.status.toUpperCase()}] ${c.title} — ${c.detail}\n`);
+  md += `\n## AI engine simulated read\nMention likelihood: ${d.ai.mentionLikelihood}\n${d.ai.simulatedAnswer}\n`;
+  md += `\n## Priority recommendations\n`;
+  (d.ai.recommendations||[]).forEach(r=> md += `- **[${r.priority}]** ${r.title}: ${r.detail}\n`);
+
+  if(lastFixes){
+    md += `\n## On-page fixes\n- Title: ${lastFixes.title||''}\n- Meta description: ${lastFixes.metaDescription||''}\n- H1: ${lastFixes.h1Suggestion||''}\n`;
+    if(lastFixes.thinContentParagraph) md += `- Extra content: ${lastFixes.thinContentParagraph}\n`;
+    if(lastFixes.jsonLdFaq) md += `\n### FAQ schema\n\`\`\`\n${lastFixes.jsonLdFaq}\n\`\`\`\n`;
+  }
+  if(lastPlan){
+    md += `\n## Off-page & GEO plan\n### Backlink strategy\n`;
+    (lastPlan.backlinkStrategy||[]).forEach(i=>md+=`- ${i}\n`);
+    md += `### Citations checklist\n`;
+    (lastPlan.citations||[]).forEach(i=>md+=`- ${i}\n`);
+    md += `### GEO content ideas\n`;
+    (lastPlan.geoContentIdeas||[]).forEach(i=>md+=`- ${i}\n`);
+    md += `### Digital PR ideas\n`;
+    (lastPlan.digitalPr||[]).forEach(i=>md+=`- ${i}\n`);
+    if(lastPlan.outreachEmailTemplate) md += `### Outreach email template\n${lastPlan.outreachEmailTemplate}\n`;
+  }
+
+  navigator.clipboard.writeText(md).then(()=> setStatus('Report copied as markdown.')).catch(()=> setStatus('Could not copy — select and copy manually.', true));
+  setTimeout(()=>setStatus(''), 2500);
+}
+
+async function saveToHistory(){
+  if(!currentAuditData) return;
+  const key = 'audit:' + Date.now();
+  const record = {
+    url: currentAuditData.pageUrl,
+    brand: currentAuditData.brand,
+    keyword: currentAuditData.keyword,
+    seoScore: currentAuditData.seoScore,
+    geoScore: currentAuditData.geoScore,
+    ts: Date.now()
+  };
+  try{
+    await window.storage.set(key, JSON.stringify(record), false);
+    setStatus('Saved to client history.');
+    loadHistory();
+  }catch(e){
+    setStatus('Could not save history in this environment.', true);
+  }
+  setTimeout(()=>setStatus(''), 2000);
+}
+
+async function loadHistory(){
+  const el = document.getElementById('historyList');
+  try{
+    const listRes = await window.storage.list('audit:', false);
+    const keys = (listRes && listRes.keys) || [];
+    if(keys.length===0){ el.innerHTML = '<div class="empty">No saved audits yet. Run one above, then "Save to client history".</div>'; return; }
+    const records = [];
+    for(const k of keys){
+      try{
+        const r = await window.storage.get(k, false);
+        if(r) records.push(JSON.parse(r.value));
+      }catch(e){}
+    }
+    records.sort((a,b)=>b.ts-a.ts);
+    el.innerHTML = records.map(r=>`
+      <div class="history-item">
+        <div>
+          <div class="h-url">${r.brand ? r.brand+' — ' : ''}${r.url}</div>
+          <div class="h-meta">${r.keyword||''} · ${new Date(r.ts).toLocaleDateString()}</div>
+        </div>
+        <div class="h-meta">SEO ${r.seoScore} / GEO ${r.geoScore}</div>
+      </div>`).join('');
+  }catch(e){
+    el.innerHTML = '<div class="empty">History unavailable in this environment.</div>';
+  }
+}
+
+let fixMode = 'copy';
+let lastFixes = null;
+
+function toggleSettings(){
+  const body = document.getElementById('settingsBody');
+  const open = body.classList.toggle('open');
+  document.getElementById('settingsChevron').textContent = open ? 'collapse ▴' : 'expand ▾';
+}
+
+async function saveSettings(){
+  const key = document.getElementById('geminiKey').value.trim();
+  const model = document.getElementById('geminiModel').value.trim() || 'gemini-2.5-flash';
+  try{
+    await window.storage.set('settings:gemini', JSON.stringify({key, model}), false);
+    document.getElementById('settingsStatus').textContent = 'Saved. Key stays in your browser only.';
+    document.getElementById('settingsStatus').classList.add('ok');
+  }catch(e){
+    document.getElementById('settingsStatus').textContent = 'Could not persist — key will still work for this session.';
+  }
+}
+
+async function loadSettings(){
+  try{
+    const r = await window.storage.get('settings:gemini', false);
+    if(r){
+      const s = JSON.parse(r.value);
+      document.getElementById('geminiKey').value = s.key || '';
+      document.getElementById('geminiModel').value = s.model || 'gemini-2.5-flash';
+    }
+  }catch(e){ /* no saved key yet */ }
+}
+
+async function callGemini(prompt){
+  const key = document.getElementById('geminiKey').value.trim();
+  const model = document.getElementById('geminiModel').value.trim() || 'gemini-2.5-flash';
+  if(!key) throw new Error('NO_KEY');
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const json = await res.json();
+  if(json.error) throw new Error(json.error.message || 'Gemini API error');
+  const text = json.candidates?.[0]?.content?.parts?.map(p=>p.text).join('') || '';
+  return text;
+}
+
+function setFixMode(mode){
+  fixMode = mode;
+  document.getElementById('modeCopyBtn').classList.toggle('active', mode==='copy');
+  document.getElementById('modeWpBtn').classList.toggle('active', mode==='wp');
+  document.getElementById('wpFields').style.display = mode==='wp' ? 'block' : 'none';
+}
+
+async function generateFixes(){
+  if(!currentAuditData){ return; }
+  const btn = document.getElementById('fixBtn');
+  const statusEl = document.getElementById('fixStatus');
+  btn.disabled = true;
+  statusEl.innerHTML = '<div class="status-line"><div class="spinner"></div><span>Asking Gemini to draft on-page fixes…</span></div>';
+
+  const d = currentAuditData;
+  const prompt = `You are an on-page SEO + GEO copywriter. Based on the data below, return ONLY raw JSON (no markdown fences) in this exact shape:
+{"title":"improved title tag, 50-60 chars","metaDescription":"improved meta description, 140-160 chars","h1Suggestion":"improved H1 text","jsonLdFaq":"a complete valid JSON-LD <script> block as a string implementing FAQPage schema with 3 relevant Q&As for this page's topic","altTextSuggestions":["3-5 descriptive alt text examples suited to images likely on this kind of page"],"thinContentParagraph":"if word count is low, write one strong 80-120 word paragraph adding genuinely useful, specific info about the topic and keyword — otherwise return an empty string"}
+
+Brand: ${d.brand || '(not provided)'}
+Target keyword: ${d.keyword || '(not provided)'}
+Page URL: ${d.pageUrl}
+Current title: ${d.title || '(missing)'}
+Current meta description: ${d.metaDesc || '(missing)'}
+Word count: ${d.wordCount}
+Weak areas: ${d.checks.filter(c=>c.status!=='pass').map(c=>c.title).join('; ')}
+GEO weak areas: ${d.geoChecks.filter(c=>c.status!=='pass').map(c=>c.title).join('; ')}
+Page excerpt: ${d.excerpt.slice(0,1500)}`;
+
+  try{
+    const raw = await callGemini(prompt);
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const fixes = JSON.parse(clean);
+    lastFixes = fixes;
+
+    if(fixMode === 'wp'){
+      statusEl.innerHTML = '<div class="status-line"><div class="spinner"></div><span>Applying to WordPress…</span></div>';
+      await applyFixesToWordPress(fixes);
+    } else {
+      renderFixes(fixes, {});
+    }
+    statusEl.innerHTML = '';
+  }catch(e){
+    console.error(e);
+    if(e.message === 'NO_KEY'){
+      statusEl.innerHTML = '<div class="status-line err">Add your Gemini API key in "API settings" above first.</div>';
+    } else {
+      statusEl.innerHTML = '<div class="status-line err">Gemini call failed: '+e.message+'</div>';
+    }
+  }
+  btn.disabled = false;
+}
+
+async function applyFixesToWordPress(fixes){
+  const siteUrl = document.getElementById('wpUrl').value.trim().replace(/\/$/,'');
+  const slug = document.getElementById('wpSlug').value.trim();
+  const user = document.getElementById('wpUser').value.trim();
+  const appPass = document.getElementById('wpAppPass').value.trim();
+  const wpStatus = {};
+
+  if(!siteUrl || !user || !appPass){
+    renderFixes(fixes, {titleWp:'failed', metaWp:'failed'}, 'Missing WordPress URL, username, or application password — showing copy-paste fixes instead.');
+    return;
+  }
+
+  const auth = 'Basic ' + btoa(user + ':' + appPass);
+  let postId = null, postType = 'posts';
+
+  try{
+    let res = await fetch(`${siteUrl}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}`, {headers:{Authorization:auth}});
+    let arr = await res.json();
+    if(Array.isArray(arr) && arr.length){ postId = arr[0].id; postType='posts'; }
+    if(!postId){
+      res = await fetch(`${siteUrl}/wp-json/wp/v2/pages?slug=${encodeURIComponent(slug)}`, {headers:{Authorization:auth}});
+      arr = await res.json();
+      if(Array.isArray(arr) && arr.length){ postId = arr[0].id; postType='pages'; }
+    }
+  }catch(e){
+    renderFixes(fixes, {titleWp:'failed', metaWp:'failed'}, 'Could not reach the WordPress REST API — the site likely blocks cross-origin requests. Showing copy-paste fixes instead.');
+    return;
+  }
+
+  if(!postId){
+    renderFixes(fixes, {titleWp:'failed', metaWp:'failed'}, 'Could not find a post/page with that slug. Showing copy-paste fixes instead.');
+    return;
+  }
+
+  try{
+    const res = await fetch(`${siteUrl}/wp-json/wp/v2/${postType}/${postId}`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', Authorization:auth},
+      body: JSON.stringify({ title: fixes.title, meta: { description: fixes.metaDescription, _yoast_wpseo_metadesc: fixes.metaDescription, rank_math_description: fixes.metaDescription } })
+    });
+    if(res.ok){ wpStatus.titleWp='applied'; wpStatus.metaWp='applied'; }
+    else { wpStatus.titleWp='failed'; wpStatus.metaWp='failed'; }
+  }catch(e){
+    wpStatus.titleWp='failed'; wpStatus.metaWp='failed';
+  }
+
+  renderFixes(fixes, wpStatus, wpStatus.titleWp==='applied' ? 'Title updated on WordPress. Meta description was sent, but whether it takes effect depends on your SEO plugin exposing that field — verify on the live page.' : 'WordPress update failed (site likely blocks the REST API cross-origin, or the field name your SEO plugin uses differs). Copy-paste the fixes below instead.');
+}
+
+function renderFixes(fixes, wpStatus, note){
+  wpStatus = wpStatus || {};
+  const badge = (key)=> {
+    if(wpStatus[key]==='applied') return '<span class="badge applied">Applied to WordPress</span>';
+    if(wpStatus[key]==='failed') return '<span class="badge failed">Auto-apply failed — copy manually</span>';
+    return '<span class="badge manual">Copy-paste</span>';
+  };
+  let html = '';
+  if(note) html += `<div class="hint" style="margin-bottom:12px;">${note}</div>`;
+
+  html += fixCard('Title tag', fixes.title, badge('titleWp'));
+  html += fixCard('Meta description', fixes.metaDescription, badge('metaWp'));
+  html += fixCard('H1 suggestion', fixes.h1Suggestion, badge('manual'));
+  if(fixes.jsonLdFaq) html += fixCard('FAQ schema (paste in <head> or via your SEO plugin)', fixes.jsonLdFaq, '<span class="badge manual">Copy-paste</span>');
+  if(fixes.altTextSuggestions && fixes.altTextSuggestions.length) html += fixCard('Alt text suggestions', fixes.altTextSuggestions.map(a=>'• '+a).join('\n'), '<span class="badge manual">Copy-paste</span>');
+  if(fixes.thinContentParagraph) html += fixCard('Extra content paragraph (thin content fix)', fixes.thinContentParagraph, '<span class="badge manual">Copy-paste</span>');
+
+  document.getElementById('fixResults').innerHTML = html;
+}
+
+function fixCard(label, content, badgeHtml){
+  if(!content) return '';
+  const escaped = content.replace(/`/g,"'");
+  return `<div class="fix-card">
+    <div class="fix-card-head"><b>${label}</b>${badgeHtml}</div>
+    <div class="fix-code">${content.replace(/</g,'&lt;')}<button class="copy-mini" onclick="copyText(this)" data-text="${encodeURIComponent(content)}">copy</button></div>
+  </div>`;
+}
+
+function copyText(btn){
+  const text = decodeURIComponent(btn.getAttribute('data-text'));
+  navigator.clipboard.writeText(text).then(()=>{ btn.textContent='copied'; setTimeout(()=>btn.textContent='copy',1500); });
+}
+
+async function generateOffPagePlan(){
+  if(!currentAuditData) return;
+  const btn = document.getElementById('planBtn');
+  const statusEl = document.getElementById('planStatus');
+  btn.disabled = true;
+  statusEl.innerHTML = '<div class="status-line"><div class="spinner"></div><span>Drafting off-page & GEO strategy…</span></div>';
+
+  const d = currentAuditData;
+  const prompt = `You are an off-page SEO + GEO (generative-engine-optimization) strategist working for an agency. Return ONLY raw JSON (no markdown fences) in this exact shape:
+{"backlinkStrategy":["4-6 specific, realistic types of sites/content partnerships worth pursuing for this niche, phrased as action items, not fabricated real domain names"],"citations":["6-10 well-known, real local/business directories or platforms relevant to this niche worth listing on (only name platforms that genuinely and commonly exist, e.g. Google Business Profile, Bing Places, Apple Business Connect, industry-specific ones if relevant)"],"geoContentIdeas":["4-6 concrete content pieces this site could publish that AI answer engines are likely to cite (original data, comparisons, definitions, expert Q&A, etc.), specific to this brand/keyword"],"outreachEmailTemplate":"one complete, ready-to-send backlink/guest-post outreach email template, under 150 words, with [placeholders] for personalization","digitalPr":["3-4 ideas for earning press/mentions that also build AI-engine authority (e.g. original survey, expert commentary, HARO-style responses)"]}
+
+Brand: ${d.brand || '(not provided)'}
+Niche/topic inferred from keyword: ${d.keyword || '(not provided)'}
+Page URL: ${d.pageUrl}
+Current AI mention likelihood: ${d.ai?.mentionLikelihood || 'unknown'}
+Current authority signal gaps: ${d.geoChecks.filter(c=>c.status!=='pass').map(c=>c.title).join('; ') || 'none major'}`;
+
+  try{
+    const raw = await callGemini(prompt);
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const plan = JSON.parse(clean);
+    lastPlan = plan;
+    renderPlan(plan);
+    statusEl.innerHTML = '';
+  }catch(e){
+    console.error(e);
+    if(e.message === 'NO_KEY'){
+      statusEl.innerHTML = '<div class="status-line err">Add your Gemini API key in "API settings" above first.</div>';
+    } else {
+      statusEl.innerHTML = '<div class="status-line err">Gemini call failed: '+e.message+'</div>';
+    }
+  }
+  btn.disabled = false;
+}
+
+let lastPlan = null;
+
+function renderPlan(plan){
+  const list = (title, items) => `<div class="plan-block"><h3>${title}</h3><ul>${(items||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  let html = '';
+  html += list('Backlink strategy', plan.backlinkStrategy);
+  html += list('Local & business citations checklist', plan.citations);
+  html += list('GEO content ideas (built to be cited by AI)', plan.geoContentIdeas);
+  html += list('Digital PR ideas', plan.digitalPr);
+  if(plan.outreachEmailTemplate){
+    html += `<div class="plan-block"><h3>Outreach email template</h3><div class="template-card">${plan.outreachEmailTemplate.replace(/</g,'&lt;')}</div></div>`;
+  }
+  document.getElementById('planResults').innerHTML = html;
+}
+
+async function callGeminiGrounded(prompt){
+  const key = document.getElementById('geminiKey').value.trim();
+  const model = document.getElementById('geminiModel').value.trim() || 'gemini-2.5-flash';
+  if(!key) throw new Error('NO_KEY');
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      tools: [{ google_search: {} }]
+    })
+  });
+  const json = await res.json();
+  if(json.error) throw new Error(json.error.message || 'Gemini API error');
+  const cand = json.candidates?.[0];
+  const text = cand?.content?.parts?.map(p=>p.text).join('') || '';
+  const chunks = cand?.groundingMetadata?.groundingChunks || [];
+  const sources = [];
+  const seen = new Set();
+  chunks.forEach(c=>{
+    if(c.web?.uri && !seen.has(c.web.uri)){ seen.add(c.web.uri); sources.push({uri:c.web.uri, title:c.web.title||c.web.uri}); }
+  });
+  return {text, sources};
+}
+
+let opportunities = [];
+
+async function findBacklinkOpportunities(){
+  if(!currentAuditData) return;
+  const btn = document.getElementById('finderBtn');
+  const statusEl = document.getElementById('finderStatus');
+  btn.disabled = true;
+  statusEl.innerHTML = '<div class="status-line"><div class="spinner"></div><span>Searching live for real opportunities…</span></div>';
+
+  const d = currentAuditData;
+  const niche = d.keyword || d.title || d.host;
+  const prompt = `Search the web right now for real, currently active guest-post opportunities, resource-page link opportunities, and relevant business/niche directories for this topic: "${niche}". Strongly prefer options that are free or low-cost to use (no submission fee, free directory tier, or free guest-post exchange) — skip anything that looks like a paid-placement or pay-to-list scheme. Prefer pages that literally say things like "write for us", "submit a guest post", "add your listing", or are known free niche/local directories. For each one found, list: the site name, its URL, whether it's free or low-cost, and a one-line reason it's relevant. Give 6-10 results if possible. Be concise, plain list format.`;
+
+  try{
+    const result = await callGeminiGrounded(prompt);
+    opportunities = result.sources.length ? result.sources : [];
+    renderOpportunities(result.text, opportunities);
+    statusEl.innerHTML = opportunities.length ? '' : '<div class="status-line err">Search grounding returned no verifiable sources — try a more specific keyword, or your model may not support search grounding (try gemini-2.5-flash or gemini-2.0-flash).</div>';
+  }catch(e){
+    console.error(e);
+    if(e.message === 'NO_KEY'){
+      statusEl.innerHTML = '<div class="status-line err">Add your Gemini API key in "API settings" above first.</div>';
+    } else {
+      statusEl.innerHTML = '<div class="status-line err">Search failed: '+e.message+'</div>';
+    }
+  }
+  btn.disabled = false;
+}
+
+function renderOpportunities(summaryText, sources){
+  let html = '';
+  if(summaryText) html += `<div class="template-card" style="margin-bottom:14px;">${summaryText.replace(/</g,'&lt;')}</div>`;
+  if(sources.length){
+    html += sources.map((s,i)=>`
+      <div class="fix-card">
+        <div class="fix-card-head"><b>${s.title}</b><span class="badge manual">Verify & submit manually</span></div>
+        <div style="font-size:12.5px;margin-bottom:8px;"><a href="${s.uri}" target="_blank" rel="noopener" style="color:var(--cyan);">${s.uri}</a></div>
+        <button class="ghost-btn" onclick="draftOutreach(${i})">Draft outreach message</button>
+        <div id="outreach-${i}" style="margin-top:10px;"></div>
+      </div>`).join('');
+  } else if(!summaryText){
+    html = '<div class="empty">No results — try again or refine the target keyword.</div>';
+  }
+  document.getElementById('finderResults').innerHTML = html;
+}
+
+async function draftOutreach(index){
+  const opp = opportunities[index];
+  const target = document.getElementById(`outreach-${index}`);
+  target.innerHTML = '<div class="status-line"><div class="spinner"></div><span>Drafting…</span></div>';
+  const d = currentAuditData;
+  const prompt = `Write a short (under 130 words), specific, non-spammy outreach email to ${opp.title} (${opp.uri}) asking to contribute a guest post or get listed, on behalf of ${d.brand||'our client'} which is relevant to "${d.keyword||d.title}". Sound like a real person, not a template. Return only the email body, no subject line labeling, no markdown.`;
+  try{
+    const raw = await callGemini(prompt);
+    target.innerHTML = `<div class="template-card">${raw.replace(/</g,'&lt;')}</div>`;
+  }catch(e){
+    target.innerHTML = `<div class="status-line err">Could not draft message: ${e.message}</div>`;
+  }
+}
+
+loadSettings();
+loadHistory();
+</script>
+</body>
+</html>

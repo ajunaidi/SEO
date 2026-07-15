@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String   @id @default(cuid())
+  email                String   @unique
+  passwordHash         String
+  plan                 String   @default("free") // free | pro | agency
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  createdAt            DateTime @default(now())
+  audits               Audit[]
+  clients              Client[]
+}
+
+model Audit {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  url       String
+  brand     String?
+  keyword   String?
+  seoScore  Int
+  geoScore  Int
+  dataJson  String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([clientId])
+}
+
+model Client {
+  id                 String   @id @default(cuid())
+  agencyId           String
+  agency             User     @relation(fields: [agencyId], references: [id])
+  name               String
+  websiteUrl         String
+  platform           String   // "wordpress" | "custom"
+  wpUrl              String?
+  wpUser             String?
+  wpAppPass          String?
+  clientEmail        String   @unique
+  clientPasswordHash String
+  reportFrequency    String   @default("monthly") // "15day" | "monthly"
+  lastReportAt       DateTime?
+  createdAt          DateTime @default(now())
+
+  audits    Audit[]
+  keywords  KeywordSuggestion[]
+  content   ContentPiece[]
+  reports   Report[]
+}
+
+model KeywordSuggestion {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  keyword   String
+  reason    String?
+  status    String   @default("pending") // pending | approved | rejected
+  createdAt DateTime @default(now())
+
+  @@index([clientId])
+}
+
+model ContentPiece {
+  id           String   @id @default(cuid())
+  clientId     String
+  client       Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  keyword      String
+  title        String
+  body         String   @db.Text
+  status       String   @default("draft") // draft | published | failed
+  publishNote  String?
+  publishedUrl String?
+  createdAt    DateTime @default(now())
+
+  @@index([clientId])
+}
+
+model Report {
+  id          String    @id @default(cuid())
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  periodLabel String
+  summary     String    @db.Text
+  seoScore    Int?
+  geoScore    Int?
+  emailedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([clientId])
+}
